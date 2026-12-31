@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f6f1"><title>聽力拼字練習 · Listen & Spell</title><style>
+:root{--bg:#f7f6f1;--ink:#25362d;--muted:#66766a;--green:#496e5b;--light:#e8eee7;--line:#e2e6dd;--white:#fff;--red:#b04f47}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Noto Sans TC","Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body.kb{padding-bottom:60vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input,summary{touch-action:manipulation}
+button,summary{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.home{display:flex;align-items:center;min-height:44px;padding-right:16px;font-size:14px;color:var(--green);text-decoration:none}
+.brand{margin:0;font-family:Georgia,serif;font-size:19px;letter-spacing:-.5px;font-weight:700}
+.brand span{color:#7c9b83}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;border-radius:13px;background:#e9ede6}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-size:14px;padding:4px}
+.seg button.active{background:var(--green);color:#fff;font-weight:700}
+.seg.soft button.active{background:#fff;color:var(--green);box-shadow:0 1px 3px #283c2926}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:14px 12px;margin-top:8px}
+.card h2{font-family:Georgia,"Noto Serif TC",serif;font-size:21px;margin:0 0 8px}
+.settings{margin-top:8px;background:var(--white);border:1px solid var(--line);border-radius:14px}
+.settings>summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 12px;list-style:none;font-size:14px}
+summary::-webkit-details-marker{display:none}
+.settings>summary b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{color:var(--muted);font-size:13px;white-space:nowrap}
+.chev{width:9px;height:9px;flex:none;border:solid var(--green);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 3px}
+details[open]>summary>.chev{transform:translateY(2px) rotate(225deg)}
+.progress{height:4px;background:#e9ede6;border-radius:9px;overflow:hidden}
+.progress div{height:100%;background:var(--green);width:0;transition:width .3s}
+.settings .progress{margin:0 12px 8px}
+.panel{padding:4px 12px 14px;display:grid;gap:14px}
+.field{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{width:100%;min-height:46px;border:1px solid #d3dcd1;border-radius:11px;background:#fff;color:var(--ink);padding:7px 9px;font-size:16px}
+.tick{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 11px;border:1px solid #d3dcd1;border-radius:11px;font-size:14px;color:var(--ink);cursor:pointer}
+.tick input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--green)}
+.btn{min-height:48px;border:1px solid #d3dcd1;background:#fff;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red);border-color:#e3c3bf}
+.tip{color:var(--muted);font-size:13px;line-height:1.6}
+.mine>summary,.more>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:14px;font-weight:700;list-style:none}
+.mine textarea{width:100%;min-height:110px;margin:8px 0;padding:10px;border:1px solid #d3dcd1;border-radius:10px;font:16px ui-monospace,Consolas,monospace}
+.dangerzone{border-top:1px solid var(--line);padding-top:14px;display:grid}
+.q{font-family:Georgia,"Noto Serif TC",serif;font-size:23px;line-height:1.35;text-align:center;margin:2px 0 12px;overflow-wrap:anywhere}
+.entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px}
+.speaker{width:54px;height:54px;border-radius:15px;border:1px solid #cbd9ca;background:#eaf1e9;color:var(--green);display:grid;place-items:center;padding:0}
+.speaker:active{transform:scale(.96)}
+.speaker svg{width:27px;height:27px}
+.answer{width:100%;min-height:54px;border:1.5px solid #cfdacd;border-radius:15px;padding:8px 12px;background:#fbfcfa;font-size:20px;color:var(--ink);outline:none;letter-spacing:.3px}
+.answer::placeholder{font-size:16px;letter-spacing:0;color:#7b887e}
+.answer:focus{border-color:var(--green);box-shadow:0 0 0 3px #496e5b1a}
+.answer.bad{border-color:var(--red)}
+.answer.good{border-color:#62966e;background:#f1f7f0}
+.actions{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;margin-top:8px}
+.actions.pair{grid-template-columns:1fr 1.4fr}
+.feedback{min-height:132px;padding-top:12px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.fhead.bad{color:var(--red)}
+.fhead.ok{color:var(--green)}
+.dots{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
+.dot{width:10px;height:10px;background:#dbe3d8;border-radius:50%}
+.dot.on{background:var(--green)}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:baseline;margin:6px 0}
+.cmp dt{color:var(--muted);font-size:13px}
+.cmp dd{margin:0;font:20px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.8px;white-space:pre-wrap}
+.cmp .right{font-weight:700}
+.cmp mark{background:#f6dd8c;color:inherit;border-radius:3px}
+.cmp del{color:var(--red)}
+.mean{font-weight:700}
+.status{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.status h2{margin:0}
+.more{border-top:1px solid var(--line)}
+.daily-grid{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 12px}
+.daily-grid span{padding:4px 8px;border-radius:8px;background:var(--light);font-size:12px}
+.daily-grid .done{background:var(--green);color:#fff}
+.more .btn{width:100%}
+.filters{display:grid;gap:8px;margin-top:8px}
+#mistakeCount{margin:12px 0 2px}
+.mistake-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.mistake-row b{font-size:16px;margin-right:7px}
+.mistake-row small{color:var(--muted);font-size:12px}
+.mistake-row .n{white-space:nowrap;text-align:right;padding-top:3px}
+.mistake-row .err{color:var(--red)}
+@media(max-width:340px){.actions .btn{font-size:13px;padding:8px 4px}.seg button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 電腦版 */
+.wrap{max-width:1040px;padding:0 24px 40px}
+.top{min-height:56px}
+.brand{font-size:23px}
+nav.seg{max-width:480px}
+.seg button:hover:not(.active),.btn:hover:not(:disabled):not(.primary),.cat:hover:not(.active){background:#f1f4ee}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.card{margin-top:14px;padding:22px 26px}
+.layout{display:grid;grid-template-columns:264px minmax(0,1fr);gap:16px;align-items:start}
+.side{padding:14px}
+.side .seg{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.side .seg button{font-size:13px;min-height:40px}
+.pick{display:none}
+.cats{margin-top:10px;max-height:calc(100vh - 296px);min-height:220px;overflow:auto;scrollbar-width:thin}
+.cat{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:38px;text-align:left;border:0;background:transparent;padding:6px 10px;border-radius:10px;font-size:14px}
+.cat.active{background:var(--light);color:#315640;font-weight:700}
+.cat small{color:var(--muted);font-weight:400}
+.side-sub{font-size:12px;color:var(--muted);margin:10px 0 3px;padding-left:10px}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.now .count{font-size:14px}
+#how{max-width:320px;margin:20px auto 0}
+#session,#dailySession{max-width:560px;margin:24px auto 0}
+.q{font-size:29px;margin-bottom:16px}
+.entry{grid-template-columns:66px minmax(0,1fr);gap:10px}
+.speaker{width:66px;height:66px}
+.speaker svg{width:32px;height:32px}
+.entry .answer{min-height:66px;font-size:25px;padding:8px 18px}
+.actions{gap:8px;margin-top:10px}
+.feedback{min-height:190px;font-size:15px;padding:14px 0 10px}
+.cmp dd{font-size:24px}
+.keys{border-top:1px solid var(--line);padding-top:10px}
+kbd{font:12px ui-monospace,Consolas,monospace;border:1px solid #d3dcd1;border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.settings{border-width:1px 0 0;border-radius:0;margin-top:10px}
+.settings>summary{padding:4px 0}
+.panel{padding:4px 0 6px}
+.panel .four{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+#dailyPage{max-width:720px}
+#mistakePage>.seg{max-width:340px}
+.filters{grid-template-columns:1fr 1.1fr;gap:10px}
+.filters .answer{min-height:46px;font-size:16px}
+#mistakeList{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+@media(max-width:800px){.wrap{padding:0 12px 24px}.card{padding:14px 12px;margin-top:8px}.layout{grid-template-columns:minmax(0,1fr);gap:0}.cats,.keys{display:none}.pick{display:block;margin-top:8px}#how{margin-top:12px}#session,#dailySession{margin-top:12px}.filters,#mistakeList{grid-template-columns:minmax(0,1fr)}.feedback{min-height:132px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol></svg>
+<div class="wrap">
+<header class="top"><a class="home" href="index.html">‹ 回首頁</a><h1 class="brand">listen<span>&amp;</span>spell<span>.</span></h1></header>
+<nav class="seg" aria-label="頁面"><button class="active" id="normalTab">聽寫</button><button id="dailyTab">每日必打</button><button id="mistakeTab">錯字</button></nav>
+<main>
+<div class="layout" id="normalPage">
+<aside class="card side" aria-label="練習範圍"><div class="seg soft"><button class="active" data-mode="all">全部練習</button><button data-mode="often">常常錯</button><button data-mode="wrong">錯題複習</button><button data-mode="new">未掌握</button></div><select class="pick" id="mobileCategory" aria-label="單字分類"></select><div class="cats" id="categories"></div></aside>
+<section class="card" id="practiceCard">
+<div class="now"><b id="nowLabel"></b><span class="count">今日 <span id="mastered">0</span> / <span id="total">0</span></span></div><div class="progress"><div id="bar"></div></div>
+<div class="seg soft" id="how"><button class="active" data-how="listen">聽音拼字</button><button data-how="zh">看中文打英文</button></div>
+<div id="session"><div class="q" id="q" hidden></div>
+<div class="entry"><button class="speaker" id="speak" aria-label="播放英文發音"><svg aria-hidden="true"><use href="#ico"/></svg></button><input class="answer" id="answer" aria-label="輸入英文拼字" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+<div class="actions"><button class="btn" id="reveal">顯示答案</button><button class="btn primary" id="check">檢查拼字</button><button class="btn" id="skip">下一題</button></div>
+<div class="feedback" id="feedback" aria-live="polite"></div></div>
+
+<div class="tip keys"><kbd>Enter</kbd> 檢查　<kbd>Tab</kbd> 再聽一次　<kbd>Esc</kbd> 顯示答案</div>
+<details class="settings" id="settings"><summary><b>設定</b><span class="chev"></span></summary><div class="panel">
+<div class="two"><label class="field">語音<select id="voice"></select></label><label class="field">速度<select id="rate"><option value="0.65">慢</option><option value="0.83" selected>正常</option><option value="1">考試速度</option></select></label></div>
+<div class="two"><label class="tick"><input type="checkbox" id="auto" checked>自動播放</label><label class="tick"><input type="checkbox" id="showzh">顯示中文</label></div>
+<button class="btn" id="restartRound">重新開始今日練習</button>
+<details class="mine"><summary>加入我自己錯的字<span class="chev"></span></summary><div class="tip">一行一個：<b>英文 = 中文</b>，例如 receipt = 收據。會存在這個瀏覽器，分類選「我加的」就能練。</div><textarea id="mineText" aria-label="我自己錯的字" placeholder="receipt = 收據" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="btn primary" id="saveMine">儲存</button> <span class="tip" id="mineMsg"></span></details>
+<div class="tip">採用英式拼字（harbour / theatre / fertiliser）。沒有聲音時，請確認電腦不是靜音。</div>
+<div class="dangerzone"><button class="btn danger" id="reset">清除所有練習紀錄</button></div>
+</div></details>
+</section>
+</div>
+<section class="card" id="dailyPage" hidden>
+<div class="status"><h2>每日必打</h2><span class="count" id="dailyStatus"></span></div><div class="progress"><div id="dailyBar"></div></div>
+<div id="dailySession" style="margin-top:14px"><div class="q" id="dailyPrompt"></div>
+<div class="entry"><button class="speaker" id="dailySpeak" aria-label="播放英文發音"><svg aria-hidden="true"><use href="#ico"/></svg></button><input class="answer" id="dailyAnswer" aria-label="輸入英文拼字" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="輸入英文"></div>
+<div class="actions pair"><button class="btn" id="dailyReveal">顯示答案</button><button class="btn primary" id="dailyCheck">檢查拼字</button></div>
+<div class="feedback" id="dailyFeedback" aria-live="polite"></div></div>
+<details class="more"><summary>查看 24 題・重新練習<span class="chev"></span></summary><div class="daily-grid" id="dailyGrid"></div><button class="btn" id="dailyRestart">今天重新練習</button></details>
+</section>
+<section class="card" id="mistakePage" hidden>
+<div class="seg soft"><button class="active" id="allErrors">全部錯字</button><button id="actualErrors">實際打錯</button></div>
+<div class="filters"><input class="answer" id="mistakeSearch" aria-label="搜尋錯字" placeholder="搜尋英文或中文" autocapitalize="off" autocorrect="off"><div class="two"><select id="mistakeTopic" aria-label="主題"><option value="">全部主題</option></select><label class="tick"><input type="checkbox" id="mistakeHide">隱藏英文</label></div></div>
+<p class="tip" id="mistakeCount"></p><div id="mistakeList"></div>
+</section>
+</main></div><script>
+const TOPICS=["數字 Numbers","星期・月份・季節・時間 Time","顏色 Colours","水果 Fruits","食物・烹飪 Food","廚房・餐具 Kitchen","居家・家具 Home","日常用品・衣物 Objects","地點・建築 Places","方向・位置 Directions","交通・旅遊 Travel","運動・休閒 Leisure","學校・學術 Study","工作・職業・經濟 Work","健康・身體 Health","自然・環境・天氣 Nature","科學・科技 Science & tech","社會・歷史・文化 Society","形容詞・副詞・抽象字 Abstract","片語聽寫 Phrases","國家 Countries","國籍・語言 Nationalities"];
+const W=[["one","1",0,"n"],["two","2",0,"n"],["three","3",0,"n"],["four","4",0,"n"],["five","5",0,"n"],["six","6",0,"n"],["seven","7",0,"n"],["eight","8",0,"n"],["nine","9",0,"n"],["ten","10",0,"n"],["eleven","11",0,"n"],["twelve","12",0,"n"],["thirteen","13",0,""],["fourteen","14",0,""],["fifteen","15",0,""],["sixteen","16",0,""],["seventeen","17",0,""],["eighteen","18",0,""],["nineteen","19",0,"m"],["twenty","20",0,""],["thirty","30",0,""],["forty","40（沒有 u）",0,"t"],["fifty","50",0,""],["sixty","60",0,""],["seventy","70",0,""],["eighty","80",0,""],["ninety","90（保留 e）",0,"t"],["hundred","百",0,""],["thousand","千",0,"m"],["million","百萬",0,"m"],["billion","十億",0,"m"],["dozen","一打（12 個）",0,""],["first","第一",0,"n"],["second","第二",0,"n"],["third","第三",0,"n"],["fourth","第四（有 u）",0,"nt"],["fifth","第五",0,"n"],["eighth","第八",0,"n"],["ninth","第九（沒有 e）",0,"nt"],["twelfth","第十二",0,"nt"],["twentieth","第二十",0,"n"],["tenth","第十（tent + h）",0,"n"],["half","一半",0,"n"],["quarter","四分之一；一刻鐘；季度",0,""],["percent","百分比",0,"n"],["Monday","星期一",1,"m"],["Tuesday","星期二",1,"m"],["Wednesday","星期三",1,"mt"],["Thursday","星期四",1,"m"],["Friday","星期五",1,"m"],["Saturday","星期六",1,"m"],["Sunday","星期日",1,"m"],["Wednesdays","每逢星期三（複數）",1,"m"],["January","一月",1,"m"],["February","二月",1,"mt"],["March","三月",1,"m"],["April","四月",1,"m"],["May","五月",1,"m"],["June","六月",1,"m"],["July","七月",1,"m"],["August","八月",1,"m"],["September","九月",1,"m"],["October","十月",1,"m"],["November","十一月",1,"m"],["December","十二月",1,"m"],["spring","春天",1,""],["summer","夏天",1,""],["autumn","秋天（英式）",1,"m"],["fall","秋天（美式）；跌落",1,"m"],["fell","落下（fall 的過去式）",1,"n"],["winter","冬天",1,""],["time","時間",1,"m"],["year","年",1,""],["month","月",1,""],["week","週",1,""],["weekend","週末",1,""],["weekday","平日",1,"n"],["fortnight","兩週",1,""],["decade","十年",1,""],["century","世紀",1,""],["midnight","午夜",1,"n"],["noon","中午",1,"n"],["red","紅",2,""],["orange","橘；柳橙",2,""],["yellow","黃",2,""],["green","綠",2,""],["blue","藍",2,""],["purple","紫",2,""],["pink","粉紅",2,""],["brown","棕",2,""],["black","黑",2,""],["white","白",2,""],["grey","灰（英式拼法）",2,""],["beige","米色",2,""],["turquoise","土耳其藍",2,""],["maroon","栗色",2,""],["navy","海軍藍",2,""],["silver","銀色",2,""],["gold","金色",2,"m"],["cream","奶油色",2,""],["violet","紫羅蘭色",2,""],["scarlet","猩紅色",2,""],["apple","蘋果",3,""],["banana","香蕉",3,""],["grape","葡萄",3,""],["mango","芒果",3,""],["melon","甜瓜；哈密瓜類",3,"m"],["watermelon","西瓜",3,""],["strawberry","草莓",3,"m"],["pineapple","鳳梨",3,""],["peach","桃子",3,""],["pear","梨子",3,""],["cherry","櫻桃",3,""],["lemon","檸檬",3,""],["lime","萊姆",3,""],["kiwi","奇異果",3,""],["apricot","杏桃",3,""],["coconut","椰子",3,""],["plum","李子",3,""],["raspberry","覆盆子",3,""],["blueberry","藍莓",3,""],["grapefruit","葡萄柚",3,""],["bread","麵包",4,""],["cheese","起司",4,"mn"],["butter","奶油",4,""],["rice","米飯",4,""],["noodles","麵",4,""],["chicken","雞肉",4,""],["beef","牛肉",4,""],["pork","豬肉",4,""],["fish","魚",4,""],["egg","蛋",4,""],["vegetable","蔬菜",4,"t"],["tomato","番茄",4,"n"],["potato","馬鈴薯",4,"n"],["potatoes","馬鈴薯（複數，加 es）",4,"m"],["salad","沙拉",4,""],["sandwich","三明治",4,"m"],["biscuit","餅乾（英式）",4,""],["chocolate","巧克力",4,""],["yoghurt","優格（英式拼法）",4,"t"],["cereal","穀片",4,""],["soup","湯",4,""],["spices","香料",4,"m"],["salt","鹽",4,"m"],["sugar","糖",4,""],["flour","麵粉（和 flower 同音）",4,""],["pasta","義大利麵",4,""],["sausage","香腸",4,""],["honey","蜂蜜",4,""],["jam","果醬",4,""],["dessert","甜點（兩個 s）",4,"n"],["snack","點心、零食",4,"n"],["vegetarian","素食者",4,"m"],["cookery","烹飪",4,"m"],["calories","卡路里",4,"m"],["ingredients","食材",4,"n"],["litre","公升（英式拼法，-re）",4,"m"],["cuisine","料理風格",4,"mn"],["spoon","湯匙",5,""],["spoons","湯匙（複數）",5,"m"],["fork","叉子",5,""],["knife","刀子",5,""],["knives","刀子（複數，f → ves）",5,"n"],["chopsticks","筷子",5,""],["plate","盤子",5,""],["bowl","碗",5,""],["cup","杯子",5,""],["mug","馬克杯",5,""],["glass","玻璃杯",5,""],["napkin","餐巾",5,""],["teaspoon","茶匙",5,""],["saucer","茶碟",5,""],["jug","壺；罐",5,""],["tray","托盤",5,""],["tablecloth","桌布",5,""],["cutlery","刀叉餐具（總稱）",5,""],["fridge","冰箱",5,""],["refrigerator","冰箱",5,""],["freezer","冷凍庫",5,""],["oven","烤箱",5,""],["microwave","微波爐",5,""],["stove","爐子",5,""],["kettle","燒水壺",5,""],["toaster","烤麵包機",5,""],["sink","水槽",5,""],["cupboard","櫥櫃（p 不發音）",5,"t"],["dishwasher","洗碗機",5,""],["saucepan","平底深鍋",5,""],["frying pan","煎鍋",5,""],["blender","果汁機",5,""],["taps","水龍頭（複數，英式）",5,"m"],["bedroom","臥室",6,"m"],["bathroom","浴室",6,""],["toilet","廁所",6,""],["living room","客廳",6,"m"],["kitchen","廚房",6,""],["dining room","飯廳",6,"m"],["balcony","陽台",6,"m"],["garage","車庫",6,"m"],["hallway","玄關；走廊",6,""],["study","書房",6,""],["attic","閣樓",6,""],["basement","地下室",6,""],["staircase","樓梯",6,""],["landing","樓梯平台",6,""],["corridor","走廊",6,"m"],["ceiling","天花板",6,""],["garden","花園",6,"m"],["wardrobe","衣櫃",6,""],["furniture","家具（不可數）",6,"m"],["sofa","沙發",6,"n"],["carpet","地毯",6,"nm"],["shelf","架子",6,"n"],["drawer","抽屜",6,"n"],["curtain","窗簾",6,""],["mirror","鏡子",6,""],["pillow","枕頭",6,""],["blanket","毯子",6,""],["fence","柵欄",6,"m"],["fences","柵欄（複數）",6,"m"],["rent","租金",6,"n"],["deposit","押金",6,"n"],["landlord","房東",6,"n"],["tenant","房客",6,"n"],["lease","租約",6,"mn"],["umbrella","雨傘",7,""],["wallet","皮夾",7,""],["luggage","行李（不可數）",7,"m"],["suitcase","行李箱",7,""],["backpack","背包",7,""],["towel","毛巾（-el）",7,"m"],["toothpaste","牙膏",7,"m"],["ticket","票",7,""],["receipt","收據（p 不發音）",7,"t"],["battery","電池",7,""],["torch","手電筒（英式）",7,""],["stationery","文具（-ery；stationary 是靜止的）",7,"t"],["envelope","信封",7,""],["scissors","剪刀",7,""],["calendar","月曆（-ar）",7,"t"],["jewellery","珠寶（英式拼法）",7,"t"],["necklace","項鍊",7,"m"],["belt","皮帶",7,"m"],["helmet","安全帽",7,"m"],["wetsuit","潛水衣",7,"m"],["wire","電線",7,"m"],["chests","箱子；胸膛（複數）",7,"m"],["whistles","哨子（複數）",7,"m"],["photos","照片（複數）",7,"m"],["newspaper","報紙",7,"m"],["leaflet","傳單",7,"m"],["brochure","小冊子",7,""],["tent","帳篷",7,"n"],["magazine","雜誌",7,"nm"],["balloons","氣球（複數）",7,"mn"],["perfume","香水",7,"m"],["bells","鈴鐺（複數）",7,"m"],["address","地址（dd、ss）",8,"n"],["library","圖書館",8,"t"],["hospital","醫院",8,""],["restaurant","餐廳",8,"t"],["station","車站",8,""],["airport","機場",8,""],["museum","博物館",8,""],["theatre","劇院（英式拼法）",8,"m"],["cinema","電影院",8,""],["gallery","美術館",8,""],["stadium","體育場",8,""],["supermarket","超市",8,""],["pharmacy","藥局",8,""],["bank","銀行",8,""],["post office","郵局",8,""],["university","大學",8,""],["factory","工廠",8,""],["harbour","港口（英式拼法）",8,"m"],["bay","海灣",8,"m"],["market","市場",8,""],["car park","停車場（英式）",8,""],["tower","塔（-er）",8,"m"],["premises","房屋及場地",8,"m"],["Comedy Palace","喜劇宮（場館名，專有名詞大寫）",8,"m"],["gym","健身房",8,"n"],["swimming pool","游泳池",8,"n"],["town hall","市政廳",8,"n"],["reception","櫃台",8,"n"],["bakery","麵包店",8,"n"],["entrance hall","大廳",8,"n"],["avenue","大道",8,"m"],["north","北",9,""],["south","南",9,""],["east","東",9,""],["west","西",9,""],["northeast","東北",9,""],["northwest","西北",9,""],["southeast","東南",9,""],["southwest","西南",9,""],["left","左",9,""],["right","右",9,""],["straight","直走",9,""],["opposite","對面",9,""],["beside","旁邊",9,""],["between","之間",9,""],["behind","後面",9,""],["corner","轉角",9,""],["junction","路口",9,""],["roundabout","圓環",9,""],["entrance","入口",9,""],["exit","出口",9,""],["bridge","橋",9,"n"],["traffic lights","紅綠燈",9,"n"],["vehicle","車輛",10,"mt"],["vehicles","車輛（複數）",10,""],["lorry","卡車（英式）",10,"n"],["truck","卡車（美式）",10,"n"],["trunk","樹幹；（美式）後車廂",10,"n"],["lorries","卡車（複數，y → ies）",10,"m"],["helicopter","直升機",10,"m"],["aircraft","飛機（單複數同形）",10,""],["ferry","渡輪",10,""],["underground","地鐵（英式）",10,""],["coach","長途巴士",10,"n"],["tram","電車",10,"n"],["bicycle","腳踏車",10,"n"],["passenger","乘客",10,""],["fare","車費",10,""],["ticket office","售票處",10,"n"],["timetable","時刻表",10,""],["platform","月台",10,""],["terminal","航廈；終點站",10,""],["departure","出發",10,""],["arrival","抵達",10,""],["passport","護照",10,""],["reservation","預訂",10,""],["accommodation","住宿（cc、mm）",10,"t"],["itinerary","行程",10,""],["souvenir","紀念品",10,""],["insurance","保險（-ance）",10,"m"],["navigate","導航",10,"m"],["sail","航行；船帆",10,"mn"],["surfing","衝浪",11,"m"],["sailing","帆船運動",11,"m"],["knitting","編織（k 不發音）",11,"mt"],["craft","工藝",11,"m"],["poetry","詩歌",11,"mn"],["literature","文學",11,"m"],["portrait","肖像",11,"mn"],["plot","情節",11,"m"],["relaxation","放鬆",11,"m"],["meditations","冥想（複數）",11,"m"],["hiking","健行",11,"n"],["cycling","騎單車",11,"n"],["membership","會員資格",11,"n"],["volunteer","志工",11,"n"],["poems","詩（複數）",11,"mn"],["poet","詩人",11,"mn"],["lyrics","歌詞",11,"m"],["beginner","初學者（nn）",12,"n"],["lecture","講課",12,""],["lecturer","講師",12,"n"],["seminar","研討課",12,""],["seminars","研討課（複數）",12,"m"],["tutorial","個別指導課",12,""],["assignment","作業",12,""],["coursework","課程作業",12,"m"],["deadline","截止日",12,""],["campus","校園",12,""],["semester","學期",12,""],["schedule","課表；時程",12,"t"],["certificate","證書",12,"m"],["diploma","文憑",12,""],["degree","學位",12,""],["attendance","出席",12,""],["reference","參考資料；推薦信",12,""],["handout","講義",12,""],["syllabus","教學大綱",12,"m"],["research","研究",12,""],["laboratory","實驗室",12,"m"],["scholarship","獎學金",12,""],["assessment","評估",12,"m"],["compulsory","必修的；強制的",12,"m"],["intermediate","中級的",12,"m"],["bilingual","雙語的",12,"m"],["training","訓練",12,"m"],["atlas","地圖集",12,""],["excerpt","摘錄",12,"m"],["analysis","分析",12,"m"],["classification","分類",12,"m"],["evaluate","評估",12,"m"],["evaluative","評價性的",12,""],["perspective","觀點",12,"m"],["omit","省略",12,"m"],["omissions","遺漏（複數）",12,"m"],["facilities","設施（複數）",12,"m"],["questionnaire","問卷（nn）",12,"t"],["dissertation","畢業論文",12,"n"],["presentation","簡報",12,"n"],["feedback","回饋",12,"n"],["methodology","方法論",12,""],["colleague","同事",13,"t"],["employer","雇主",13,""],["employee","員工",13,""],["appointment","預約；約診",13,""],["salary","薪水",13,""],["wage","工資（時薪、週薪）",13,"m"],["interview","面試",13,""],["manager","經理",13,""],["contract","合約",13,""],["meeting","會議",13,""],["client","客戶",13,"m"],["proposal","提案",13,""],["budget","預算",13,""],["department","部門",13,""],["application","申請；應用程式",13,""],["qualification","資格",13,""],["promotion","升遷；促銷",13,""],["retail","零售",13,"m"],["electrician","電工",13,"m"],["dentist","牙醫",13,"m"],["journalists","記者（複數）",13,"m"],["chef","主廚",13,"n"],["chief","首領；主要的（ie）",13,"n"],["patent","專利",13,"m"],["capitalism","資本主義",13,"m"],["disposable income","可支配所得",13,""],["cost-effective","划算的",13,""],["administrative","行政的",13,"m"],["coordinate","協調",13,"m"],["business","生意",13,"tm"],["maintenance","維修（-ten-）",13,"t"],["committee","委員會（mm、tt、ee）",13,"t"],["publicity","宣傳；曝光",13,"m"],["medicine","藥",14,"m"],["treatment","治療",14,""],["disease","疾病",14,"m"],["vitamin","維他命",14,""],["protein","蛋白質",14,""],["exercise","運動",14,""],["diet","飲食",14,""],["nutrient","營養素",14,"m"],["symptom","症狀",14,""],["prescription","處方",14,""],["surgery","手術；診所（英式）",14,""],["allergy","過敏",14,""],["hygiene","衛生",14,""],["calcium","鈣",14,""],["anxiety","焦慮",14,"m"],["injury","受傷",14,""],["recovery","復原",14,""],["antibiotic","抗生素",14,"m"],["obesity","肥胖",14,"m"],["pregnant","懷孕的",14,"m"],["shoulders","肩膀（複數）",14,"m"],["poison","毒藥；中毒",14,"m"],["ingested","攝入（過去分詞）",14,"m"],["cognitive","認知的",14,"m"],["emotional","情緒的",14,"m"],["headache","頭痛",14,"n"],["physiotherapy","物理治療",14,"n"],["hormone","荷爾蒙",14,"m"],["pollution","污染",15,""],["recycling","回收",15,""],["climate","氣候",15,""],["renewable","可再生的",15,""],["fertiliser","肥料（英式拼法）",15,"m"],["fertile","肥沃的",15,"m"],["drought","乾旱",15,""],["habitat","棲息地",15,""],["species","物種（單複數同形）",15,""],["wildlife","野生動物",15,""],["animals","動物（複數）",15,"m"],["rats","老鼠（複數）",15,"m"],["atmosphere","大氣",15,""],["temperature","溫度",15,"t"],["glacier","冰川",15,""],["sustainable","永續的",15,""],["emissions","排放（複數）",15,""],["deforestation","森林砍伐",15,""],["ecosystem","生態系統",15,""],["conservation","保育",15,""],["solar","太陽的；太陽能的",15,""],["equator","赤道",15,"m"],["ozone","臭氧",15,"m"],["carbon","碳",15,"m"],["organic","有機的",15,"m"],["pesticides","農藥（複數）",15,"m"],["moisture","水分；濕氣",15,"m"],["mud","泥巴",15,"m"],["straw","稻草；吸管",15,"m"],["root","根",15,"m"],["fungus","真菌",15,"m"],["thunderstorm","雷雨",15,"m"],["waterfall","瀑布",15,"n"],["desert","沙漠（一個 s）",15,"n"],["volcano","火山",15,"nm"],["flood","洪水",15,"n"],["earthquake","地震",15,"n"],["snake","蛇",15,"n"],["dam","水壩",15,"m"],["deserts","沙漠（複數）",15,"mn"],["software","軟體",16,""],["device","裝置",16,""],["website","網站",16,""],["internet","網路",16,""],["password","密碼",16,""],["keyboard","鍵盤",16,""],["screen","螢幕",16,""],["network","網路",16,""],["download","下載",16,""],["digital","數位的",16,""],["electronic","電子的",16,"m"],["programme","節目；計畫（電腦程式是 program）",16,""],["security","安全",16,""],["database","資料庫",16,""],["wireless","無線",16,""],["equipment","設備（不可數）",16,""],["satellite","衛星（一個 t、兩個 l）",16,"mt"],["lasers","雷射（複數）",16,"m"],["drill","鑽頭；鑽孔",16,"m"],["nitrogen","氮",16,""],["oxygen","氧",16,"m"],["synthetic","合成的",16,""],["constellations","星座（複數）",16,"m"],["adaptation","適應；改編",16,"m"],["metal","金屬",16,"mn"],["machine","機器",16,"mn"],["society","社會",17,"m"],["marriage","婚姻",17,"m"],["feminism","女性主義",17,"m"],["ethnic","族群的；種族的",17,"m"],["minority","少數群體",17,"m"],["tribal","部落的",17,""],["archaeology","考古學",17,"m"],["excavation","挖掘",17,"m"],["origins","起源（複數）",17,"m"],["revival","復興",17,"m"],["sacred","神聖的",17,"m"],["military","軍事的",17,"m"],["heir","繼承人（h 不發音）",17,"m"],["legislation","立法；法律",17,"m"],["legal","合法的",17,""],["parliament","國會",17,"t"],["circulation","流通；循環；發行量",17,"m"],["eradicating","根除（Ving）",17,""],["ascendancy","優勢地位",17,""],["underpin","支撐；構成基礎",17,""],["relative","親戚；相對的",17,"m"],["women","女人（複數）",17,"m"],["man","男人（單數）",17,"n"],["woman","女人（單數）",17,"n"],["men","男人（複數）",17,"n"],["child","小孩（單數）",17,"n"],["children","小孩（複數）",17,"n"],["person","人（單數）",17,"n"],["people","人們",17,"n"],["females","女性；雌性（複數）",17,"m"],["congratulations","恭喜；祝賀",17,"mn"],["divorce","離婚",17,"mn"],["charity","慈善",17,"m"],["soldiers","士兵（複數）",17,"m"],["adopt","收養；採用",18,"n"],["adapt","適應；改編",18,"n"],["fill","填滿",18,"n"],["feel","感覺",18,"n"],["random","隨機的",18,"m"],["rush","匆忙；趕",18,"m"],["challenge","挑戰",18,"m"],["challenging","有挑戰性的",18,""],["aware","察覺的",18,"m"],["instinctive","本能的",18,"m"],["conclusive","決定性的",18,"m"],["durable","耐用的",18,"m"],["behalf","代表（on behalf of）",18,"m"],["materials","材料（複數）",18,"m"],["irritated","惱怒的",18,"m"],["determined","堅定的",18,"m"],["considerably","相當地",18,""],["convenient","方便的",18,"m"],["confidence","信心；自信",18,"m"],["damage","損害",18,"m"],["abreast","並排；（keep abreast of）跟上最新",18,"m"],["discern","辨識",18,"m"],["sewed","縫（sew 的過去式）",18,"m"],["definitely","絕對地",18,"t"],["separate","分開的",18,"t"],["beautiful","美麗的",18,"t"],["embarrass","使尷尬（rr、ss）",18,"t"],["foreign","外國的",18,"t"],["immediately","立刻",18,"t"],["occasion","場合（cc、一個 s）",18,"t"],["occurred","發生（過去式，cc、rr）",18,"t"],["privilege","特權",18,"t"],["recommend","推薦（一個 c、mm）",18,"t"],["rhythm","節奏",18,"mt"],["queue","排隊",18,"t"],["conscious","有意識的",18,"t"],["exaggerate","誇大（gg）",18,"t"],["mischievous","調皮的",18,"t"],["achieve","達成",18,"t"],["believe","相信",18,"t"],["receive","收到",18,"t"],["necessary","必要的（一個 c、ss）",18,"t"],["beginning","開始（nn）",18,"t"],["environment","環境",18,"t"],["government","政府",18,"t"],["quite","相當",18,"n"],["quiet","安靜的",18,"n"],["concentrated","濃縮的；集中的",18,"n"],["material","材料",18,"mn"],["smell","氣味；聞",18,"m"],["scents","香氣（複數）",18,"m"],["repetition","重複",18,"m"],["dashed off","匆匆離開；匆匆寫完",19,""],["we decided to cut short our lease","我們決定提前終止租約",19,""],["coordinate them","協調他們",19,""],["his heir","他的繼承人",19,""],["yogurt","優格（美式常用拼法）",4,"m"],["permit","許可證；允許",17,"m"],["axe","斧頭（英式）",7,"m"],["poverty","貧窮",17,"m"],["fragile","易碎的；脆弱的",18,"m"],["violated","違反了；侵犯了",17,"m"],["facilitate","促進；使更容易",18,"m"],["marital affair","婚姻相關事件；婚外情通常用 extramarital affair",19,""],["disastrous","災難性的",18,"m"],["expectations","期望（複數）",18,""],["beaten","被打敗的、被敲打的",19,"n"],["fibers","纖維（美式）",18,"mn"],["fibres","纖維（英式）",18,"n"],["stuck together","黏在一起",19,"n"],["woven together","編織在一起",19,"n"],["sewn together","縫合在一起",19,"n"],["occasions","場合",18,"mn"],["steam","蒸氣",16,"mn"],["peoples","不同民族",17,"n"],["roof","屋頂",6,"mn"],["concrete","混凝土",18,"mn"],["shadow","影子",18,"mn"],["prior information","事先資訊",19,"n"],["bonus","獎金",13,"mn"],["planning","規劃",18,"mn"],["bacteria","細菌",16,"mn"],["fossils","化石",15,"mn"],["centuries","世紀（複數）",1,"mn"],["advertisements","廣告",17,"mn"],["steel","鋼",18,"mn"],["explorer","探險家",13,"mn"],["royalty","王室、權利金",17,"mn"],["loyalty","忠誠",18,"mn"],["efficient","有效率的",18,"mn"],["dismiss","解雇、駁回",13,"n"],["nine months ago","九個月前",1,"n"],["last summer","去年夏天",1,"n"],["engineer","工程師",13,"mn"],["next Tuesday","下星期二",1,"n"],["peace","和平",17,"mn"],["batteries","電池（複數）",16,"mn"],["acid","酸",16,"mn"],["cameras","相機（複數）",7,"mn"],["ship","船",10,"mn"],["vessel","船舶、容器",10,"mn"],["rubber","橡膠",18,"n"],["corridors","走廊（複數）",8,"mn"],["scientists","科學家（複數）",16,"mn"],["pioneers","先驅（複數）",17,"mn"],["lodestone","天然磁石",16,"n"],["possessed","擁有了",18,"n"],["eminent","傑出的",18,"n"],["culminated","達到頂點、最終形成",18,"mn"],["ingenious","巧妙的",18,"n"],["helmsmen","舵手（複數）",10,"n"],["superstitions","迷信（複數）",17,"n"],["repel","排斥、擊退",16,"n"],["amber","琥珀",18,"n"],["jet","噴射機、煤玉",10,"n"],["airplane","飛機（美式）",10,"mn"],["chemical","化學物質",16,"mn"],["surface","表面",18,"mn"],["participation","參與",17,"mn"],["therapy","治療",14,"mn"],["morality","道德",17,"mn"],["vertical","垂直的",9,"mn"],["camel","駱駝",15,"mn"],["grain","穀粒、穀物",4,"mn"],["harvest","收穫",15,"mn"],["frozen","冷凍的",4,"mn"],["agriculture","農業",15,"mn"],["cloth","布料",18,"mn"],["silk","絲綢",18,"mn"],["terrace","露臺",6,"mn"],["doubles","雙打、雙人項目",11,"n"],["anniversary","週年紀念日",17,"mn"],["luxury","奢華、奢侈品",18,"mn"],["film","電影、影片",11,"mn"],["bank teller","銀行櫃員",13,"n"],["guitar","吉他",11,"mn"],["flute","長笛",11,"mn"],["cabin","小木屋、船艙",10,"mn"],["mount","山、登上",15,"mn"],["dent","凹痕",7,"mn"],["portraits","肖像（複數）",11,"mn"],["disabled","身心障礙的",14,"mn"],["photographs","照片（複數）",11,"mn"],["hot meal","熱食、熱騰騰的一餐",4,"mn"],["hall","大廳、禮堂",8,"mn"],["minutes","分鐘（複數）、會議紀錄",1,"mn"],["sports","運動（複數）",11,"mn"],["fountain","噴泉",8,"mn"],["pedestrian","行人",10,"mn"],["lanes","車道、小巷（複數）",10,"mn"],["preserved","保存下來的；被保存的",18,"mn"],["trace","痕跡；追蹤",18,"mn"],["buried","被埋藏的",15,"mn"],["minerals","礦物質；礦物（複數）",16,"mn"],["tape measure","捲尺",7,"mn"],["soft sediments","鬆軟的沉積物",15,"mn"],["vitamins","維生素（複數）",14,"mn"],["magazines","雜誌（複數）",7,"mn"],["concentration","專注力；濃度",18,"mn"],["kidney","腎臟",14,"mn"],["lung","肺",14,"mn"],["lungs","肺（複數）",14,"mn"],["liver","肝臟",14,"mn"],["stomach","胃；腹部",14,"mn"],["intestine","腸道；腸",14,"mn"],["spleen","脾臟",14,"mn"],["Japanese","日本人；日語",21,"n"],["Chinese","中國人；中文",21,"n"],["Taiwanese","台灣人；台語",21,"n"],["Vietnamese","越南人；越南語",21,"n"],["Portuguese","葡萄牙人；葡萄牙語",21,"n"],["Korean","韓國人；韓語",21,"n"],["Thai","泰國人；泰語",21,"n"],["Indian","印度人；印度的",21,"n"],["British","英國人；英國的",21,"n"],["Irish","愛爾蘭人；愛爾蘭的",21,"n"],["Spanish","西班牙人；西班牙語",21,"n"],["Swedish","瑞典人；瑞典語",21,"n"],["Turkish","土耳其人；土耳其語",21,"n"],["French","法國人；法語",21,"n"],["German","德國人；德語",21,"n"],["Dutch","荷蘭人；荷蘭語",21,"n"],["Swiss","瑞士人；瑞士的",21,"n"],["Greek","希臘人；希臘語",21,"n"],["Italian","義大利人；義大利語",21,"n"],["Russian","俄羅斯人；俄語",21,"n"],["American","美國人；美國的",21,"n"],["Canadian","加拿大人；加拿大的",21,"n"],["Brazilian","巴西人；巴西的",21,"n"],["Australian","澳洲人；澳洲的",21,"n"],["Japan","日本",20,"n"],["China","中國",20,"n"],["Taiwan","台灣",20,"n"],["Vietnam","越南",20,"n"],["Portugal","葡萄牙",20,"n"],["Korea","韓國",20,"n"],["Thailand","泰國",20,"n"],["India","印度",20,"n"],["Britain","英國",20,"n"],["Ireland","愛爾蘭",20,"n"],["Spain","西班牙",20,"n"],["Sweden","瑞典",20,"n"],["Turkey","土耳其",20,"n"],["France","法國",20,"n"],["Germany","德國",20,"n"],["Netherlands","荷蘭",20,"n"],["Switzerland","瑞士",20,"n"],["Greece","希臘",20,"n"],["Italy","義大利",20,"n"],["Russia","俄羅斯",20,"n"],["America","美國",20,"n"],["Canada","加拿大",20,"n"],["Brazil","巴西",20,"n"],["Australia","澳洲",20,"n"]];
+const PAIR={"desert":["dessert"],"dessert":["desert"],"snake":["snack"],"snack":["snake"],"tower":["towel"],"towel":["tower"],"woman":["women"],"women":["men"],"men":["man"],"quite":["quiet"],"quiet":["quite"],"flour":["flower"],"flower":["flour"],"stationery":["stationary"],"stationary":["stationery"],"lorry":["truck","trunk"],"truck":["lorry","trunk"],"trunk":["lorry","truck"],"tent":["tenth"],"tenth":["tent"],"chef":["chief"],"chief":["chef"],"fourteen":["forty"],"forty":["fourteen"],"fifteen":["fifty"],"fifty":["fifteen"],"thirteen":["thirty"],"thirty":["thirteen"],"spoon":["spoons"],"spoons":["spoon"],"knife":["knives"],"knives":["knife"],"fence":["fences"],"fences":["fence"],"vehicle":["vehicles"],"vehicles":["vehicle"],"wage":["salary"],"salary":["wage"],"adaptation":["adoption"],"adoption":["adaptation"],"adopt":["adapt"],"adapt":["adopt"],"fall":["fell"],"fell":["fall"],"fill":["feel"],"feel":["fill"],"man":["men"],"child":["children"],"children":["child"],"person":["people"],"people":["person"],"melon":["lemon"],"lemon":["melon"]};
+const NOTE={"man":"man /mæn/","men":"men /men/","woman":"woman 唸 /ˈwʊmən/，o 唸「屋」","women":"women 唸 /ˈwɪmɪn/，o 唸「衣」，拼字只差一個字母","knives":"f → ves，k 不發音","tuesday":"Tues-day，ue","wednesday":"Wed-nes-day，d 不發音但要寫","thursday":"Thurs-day，ur","saturday":"Sat-ur-day，ur 不是 er","january":"Jan-u-ary，有 u","february":"Feb-ru-ary，第一個 r 常漏掉","august":"Au 開頭，和 autumn 一樣","october":"Oc-to-ber，o 不是 a","summer":"兩個 m","autumn":"最後的 n 不發音但要寫","fall":"也有「落下」的意思","forty":"沒有 u！four → forty","fifteen":"fif 不是 five","eighteen":"只有一個 t","ninety":"保留 e：nine → ninety","fourth":"這個有 u","eighth":"eight + h","ninth":"去掉 e：nine → ninth","twelfth":"ve → f + th","twentieth":"y → ie + th","knife":"k 不發音","lemon":"melon 和 lemon 字母一樣、順序不同","strawberry":"rr","cherry":"rr","desert":"一個 s，重音在前：DES-ert","dessert":"兩個 s，重音在後：des-SERT（甜點多吃一份 → 多一個 s）","snake":"a 唸「欸」","snack":"a 唸「ㄝ」短音，後面是 ck","adopt":"o：a-DOPT","adapt":"a：a-DAPT","fell":"fall → fell → fallen","fill":"i 短音","feel":"ee 長音","tower":"-er","towel":"-el","lorry":"英國聽力常用，rr","trunk":"多一個 n，不是卡車","tenth":"tent + h","chef":"ch 唸 sh","chief":"ie","challenge":"ll","waterfall":"water + fall","insurance":"-ance 不是 -ence","helicopter":"heli-cop-ter","accommodation":"兩個 c、兩個 m","environment":"n 不能漏：enviro-n-ment","government":"n 不能漏","library":"r 不能漏","necessary":"一個 c、兩個 s","restaurant":"au","temperature":"pera 不能漏","receipt":"p 不發音","address":"dd、ss","beginner":"nn","thirteen":"重音在後面，-teen 拉長","thirty":"重音在前面","fourteen":"重音在後面，-teen 拉長"};
+Object.assign(NOTE,{dam:'不要多寫 n：dam 不是 damn',females:'複數，最後的 s 不可漏',methodology:'method + ology',hormone:'注意 -mone',deserts:'沙漠複數，字尾 s 不可漏！',material:'不是 matiral；注意 -erial',poems:'複數 s 不可漏',balloons:'兩個 l、兩個 o，複數 s',congratulations:'注意字尾 -s'});Object.assign(PAIR,{deserts:['desert','dessert'],material:['materials'],materials:['material'],poems:['poet','poetry']});
+Object.assign(NOTE,{yogurt:"美式常用 yogurt；英式常用 yoghurt",yoghurt:"英式常用 yoghurt；美式常用 yogurt",axe:"美式也寫 ax",fragile:"注意 -gile",disastrous:"disaster → disastrous",expectations:"複數 s 不可漏",facilitate:"facil + itate"});Object.assign(PAIR,{yogurt:["yoghurt"],yoghurt:["yogurt"]});
+Object.assign(NOTE,{"japanese":"Japan → Japanese，字尾 -ese","chinese":"China → Chinese，去掉 a 加 -ese","taiwanese":"Taiwan → Taiwanese，字尾 -ese","vietnamese":"Vietnam → Vietnamese，字尾 -ese","portuguese":"Portugal → Portuguese，g 後面有 u：-guese","korean":"Korea → Korean","thai":"Thailand → Thai，th 唸 t","indian":"India → Indian","british":"Britain → British，只有一個 t","irish":"Ireland → Irish，沒有 e","spanish":"Spain → Spanish，去掉 i","swedish":"Sweden → Swedish，只有一個 d","turkish":"Turkey → Turkish，去掉 ey","french":"France → French，a 變 e","german":"Germany → German，複數是 Germans","dutch":"the Netherlands → Dutch，不是 Deutsch","swiss":"Switzerland → Swiss，兩個 s 結尾","greek":"Greece → Greek，ce 變 k","italian":"Italy → Italian，y 變 i","russian":"Russia → Russian，兩個 s","american":"America → American","canadian":"Canada → Canadian，中間是 -adi-","brazilian":"Brazil → Brazilian，z 不是 s，一個 l","australian":"Australia → Australian，別和 Austrian（奧地利人）搞混"});
+Object.assign(NOTE,{"japan":"國籍是 Japanese","china":"國籍是 Chinese","taiwan":"國籍是 Taiwanese","vietnam":"國籍是 Vietnamese","portugal":"字尾 -gal；國籍是 Portuguese","korea":"K 開頭，字尾 -ea；國籍是 Korean","thailand":"th 唸 t，h 要寫；國籍是 Thai","india":"國籍是 Indian","britain":"字尾 -ain，唸起來像 -en；國籍是 British","ireland":"Ire + land，e 要寫；國籍是 Irish","spain":"-ain；國籍是 Spanish","sweden":"字尾 -den；國籍是 Swedish","turkey":"字尾 -key；國籍是 Turkish","france":"字尾 -ce；國籍是 French","germany":"G 開頭，字尾 -many；國籍是 German","netherlands":"前面要加 the，字尾有 s；國籍是 Dutch","switzerland":"中間是 tz：Switz + er + land；國籍是 Swiss","greece":"ee，字尾 -ce；國籍是 Greek","italy":"只有一個 t、一個 l；國籍是 Italian","russia":"兩個 s；國籍是 Russian","america":"國籍是 American","canada":"三個 a；國籍是 Canadian","brazil":"z 不是 s，一個 l；國籍是 Brazilian","australia":"Au 開頭，字尾 -lia；國籍是 Australian"});
+const COUNTRY={"Japanese":"Japan","Chinese":"China","Taiwanese":"Taiwan","Vietnamese":"Vietnam","Portuguese":"Portugal","Korean":"Korea","Thai":"Thailand","Indian":"India","British":"Britain","Irish":"Ireland","Spanish":"Spain","Swedish":"Sweden","Turkish":"Turkey","French":"France","German":"Germany","Dutch":"Netherlands","Swiss":"Switzerland","Greek":"Greece","Italian":"Italy","Russian":"Russia","American":"America","Canadian":"Canada","Brazilian":"Brazil","Australian":"Australia"};
+const MK='ielts-listen-spell-mine';let mineText='';try{mineText=localStorage.getItem(MK)||''}catch(e){}
+(function(){try{if(localStorage.getItem('ielts-listen-spell-migrated'))return;let o=JSON.parse(localStorage.getItem('listen_spell_v1')||'{}'),p=JSON.parse(localStorage.getItem('ielts-listen-spell-newdesign-v1')||'{}');for(let [w,n] of Object.entries(o.bad||{})){let k=w.toLowerCase(),r=p[k]||{streak:0,errors:0};r.errors=Math.max(r.errors,n|0);p[k]=r}localStorage.setItem('ielts-listen-spell-newdesign-v1',JSON.stringify(p));if(o.mine&&!mineText){mineText=o.mine;localStorage.setItem(MK,mineText)}localStorage.setItem('ielts-listen-spell-migrated','1')}catch(e){}})();
+const words=W.map(([word,meaning,ti,f])=>({word,meaning,topic:TOPICS[ti],mine:f.includes('m'),tricky:f.includes('t'),added:f.includes('n')}));
+for(const line of mineText.split(String.fromCharCode(10))){let i=line.search(/[=＝]/),en=(i<0?line:line.slice(0,i)).trim(),zh=i<0?'':line.slice(i+1).trim();if(!en)continue;let x=words.find(w=>w.word.toLowerCase()===en.toLowerCase());if(x){x.custom=true;if(!x.meaning)x.meaning=zh}else words.push({word:en,meaning:zh,topic:'我加的',custom:true})}
+const dailySet=new Set('january february march april may june july august september october november december spring summer autumn fall winter monday tuesday wednesday thursday friday saturday sunday'.split(' '));
+const TAGS=[['★ 我聽錯過的',w=>w.mine&&!dailySet.has(w.word.toLowerCase())],['易拼錯',w=>w.tricky],['新補充',w=>w.added],['我加的',w=>w.custom]];
+const inCat=(w,c)=>c==='全部單字'||w.topic===c||TAGS.some(([n,f])=>n===c&&f(w));
+const key='ielts-listen-spell-newdesign-v1';let progress={};try{progress=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+const sessionKey='ielts-spell-daily-round-v1';function roundDate(){let d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}let round={date:roundDate(),done:[]};try{let r=JSON.parse(localStorage.getItem(sessionKey));if(r&&r.date===roundDate()&&Array.isArray(r.done))round=r}catch(e){};function saveRound(){try{localStorage.setItem(sessionKey,JSON.stringify(round))}catch(e){}};let how='listen',mode='all',cat='★ 我聽錯過的',current=null,last='',locked=false,missed=false,voices=[],selectedVoice='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function record(w){return progress[w.word.toLowerCase()]||{streak:0,errors:0}}
+function save(){try{localStorage.setItem(key,JSON.stringify(progress))}catch(e){}}
+function pool(){return words.filter(w=>inCat(w,cat)&&(how!=='zh'||w.meaning)&&(mode!=='wrong'||record(w).errors>0)&&(mode!=='often'||record(w).errors>=2)&&(mode!=='new'||record(w).streak<3))}
+function remaining(){if(round.date!==roundDate())round={date:roundDate(),done:[]};return pool().filter(w=>!round.done.includes(norm(w.word)))}
+const MODES={all:'全部練習',often:'常常錯',wrong:'錯題複習',new:'未掌握'};
+function renderStats(){let a=pool(),m=a.length-remaining().length;$('total').textContent=a.length;$('mastered').textContent=m;$('bar').style.width=(a.length?100*m/a.length:0)+'%';$('nowLabel').textContent=cat+'・'+MODES[mode]}
+function dots(n){return '<span class="dots" role="img" aria-label="連續答對 '+n+' / 3">連對 '+n+'/3'+Array.from({length:3},(_,i)=>'<span class="dot '+(i<n?'on':'')+'"></span>').join('')+'</span>'}
+function fhead(kind,text,n){return '<div class="fhead '+kind+'"><span>'+text+'</span>'+(n===undefined?'':dots(n))+'</div>'}
+function answerRow(w){return '<dl class="cmp"><dt>正確</dt><dd class="right">'+esc(w)+'</dd></dl>'}
+function showPrompt(){let t=!current?'':how==='zh'?current.meaning.replace(/（[^）]*[A-Za-z][^）]*）/g,''):$('showzh').checked?current.meaning||'':'';let c=current&&COUNTRY[current.word];if(c)t=c+' → '+(t||'？');$('q').textContent=t;$('q').hidden=!t}
+function pick(){if(current&&missed&&!locked&&record(current).streak<3){$('answer').focus();return}let a=remaining();if(!a.length){current=null;render();return}let b=a.filter(w=>w.word!==last);let c=b.length?b:a;current=c[Math.floor(Math.random()*c.length)];last=current.word;render()}
+function render(){renderStats();locked=false;missed=false;showPrompt();let f=$('feedback'),a=$('answer');a.value='';a.className='answer';a.disabled=$('speak').disabled=$('check').disabled=$('reveal').disabled=$('skip').disabled=!current;
+ if(!current){a.placeholder='';f.innerHTML=!pool().length?fhead('',mode==='often'?'這個分類還沒有打錯 2 次以上的字。':mode==='wrong'?'這個分類目前沒有錯題。':'這個分類目前沒有字可以練。'):fhead('ok','這個分類今天完成了！')+'<span class="tip">可以換一個分類，或到下方「設定」重新開始。</span>';return}
+ a.placeholder=how==='zh'?'輸入英文':'輸入聽到的英文';f.innerHTML='<span class="tip">第一次就答對即過關；答錯要連續答對 3 次。</span>';a.focus();
+
+
+ if(how==='listen'&&$('auto').checked)setTimeout(()=>speak(),220)}
+function speak(){if(!current||$('normalPage').hidden||!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(current.word);let v=voices.find(v=>v.name===selectedVoice);if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.rate=+$('rate').value;speechSynthesis.speak(u)}
+function loadVoices(){if(!('speechSynthesis'in window))return;voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));let sel=$('voice');let prev=selectedVoice;sel.innerHTML='';for(let v of voices){let o=document.createElement('option');o.value=v.name;o.textContent=v.name+' · '+v.lang;sel.appendChild(o)}selectedVoice=voices.some(v=>v.name===prev)?prev:(voices.find(v=>v.lang==='en-GB'||v.lang==='en_GB')||voices[0])?.name||'';sel.value=selectedVoice}
+function norm(s){return s.trim().toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ')}
+function diff(a,b){const n=a.length,m=b.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i].toLowerCase()===b[j].toLowerCase()?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);let you='',ok='',x=0,y=0;while(x<n||y<m){if(x<n&&y<m&&a[x].toLowerCase()===b[y].toLowerCase()){you+=esc(a[x]);ok+=esc(b[y]);x++;y++}else if(y<m&&(x>=n||D[x][y+1]>=D[x+1][y])){ok+='<mark>'+esc(b[y])+'</mark>';y++}else{you+='<del>'+esc(a[x])+'</del>';x++}}return '<dl class="cmp"><dt>你打的</dt><dd>'+you+'</dd><dt>正確</dt><dd class="right">'+ok+'</dd></dl>'}
+function extra(w){let k=w.word.toLowerCase(),p=PAIR[k],n=NOTE[k];return (w.meaning?'<span class="mean">'+esc(w.meaning)+'</span>':'')+(n?'<br><span class="tip">提示：'+esc(n)+'</span>':'')+(p?'<br><span class="tip">別和 '+esc(p.join(' / '))+' 搞混</span>':'')}
+function miss(count=true){missed=true;let p=record(current);if(count)p.errors=(p.errors||0)+1;p.streak=0;progress[norm(current.word)]=p;save();renderStats()}
+function check(){if(!current)return;if(locked){pick();return}let a=$('answer'),f=$('feedback'),raw=a.value,val=norm(raw);if(!val){speak();return}
+ if(val===norm(current.word)){let p=record(current);p.streak=Math.min(3,(p.streak||0)+1);progress[norm(current.word)]=p;save();
+ if(missed&&p.streak<3){a.className='answer';a.value='';f.innerHTML=fhead('ok','正確！再輸入一次',p.streak);a.focus();speak();return}
+ round.done.push(norm(current.word));saveRound();a.className='answer good';f.innerHTML=(missed?fhead('ok','訂正完成',3):fhead('ok','正確！'))+extra(current);locked=true;renderStats();let finished=current;setTimeout(()=>{if(locked&&current===finished)pick()},900)}
+ else{miss();a.className='answer bad';f.innerHTML=fhead('bad','答錯了，再打一次',0)+diff(raw.trim(),current.word)+extra(current)+'<br><span class="tip">累計打錯 '+record(current).errors+' 次</span>';a.value='';a.focus();speak()}}
+function reveal(){if(!current||locked)return;miss(false);$('feedback').innerHTML=fhead('','照著打一次',0)+answerRow(current.word)+extra(current);$('answer').className='answer';$('answer').value='';$('answer').focus();speak()}
+let catBefore=null;
+function changeMode(m){missed=false;if(m==='often'&&mode!=='often'){catBefore=cat;cat='全部單字'}else if(m!=='often'&&mode==='often'&&cat==='全部單字'&&catBefore)cat=catBefore;mode=m;$('mobileCategory').value=cat;document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));pick()}
+function changeCat(c){missed=false;cat=c;$('mobileCategory').value=c;document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('active',b.dataset.cat===c));pick()}
+function buildCats(){let list=$('categories'),sel=$('mobileCategory');
+ const groups=[['',['全部單字']],['標籤',TAGS.map(x=>x[0])],['主題',TOPICS]];
+ for(const [g,cs] of groups){let og=sel;if(g){let d=document.createElement('div');d.className='side-sub';d.textContent=g;list.appendChild(d);og=document.createElement('optgroup');og.label=g;sel.appendChild(og)}
+  for(const c of cs){let count=words.filter(w=>inCat(w,c)).length;let b=document.createElement('button');b.className='cat'+(c===cat?' active':'');b.dataset.cat=c;b.innerHTML='<span></span><small>'+count+'</small>';b.firstChild.textContent=c;b.onclick=()=>changeCat(c);list.appendChild(b);let o=document.createElement('option');o.value=c;o.textContent=c+' ('+count+')';og.appendChild(o)}}
+ sel.value=cat;sel.onchange=e=>changeCat(e.target.value)}
+buildCats();
+document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>{missed=false;how=b.dataset.how;document.querySelectorAll('[data-how]').forEach(x=>x.classList.toggle('active',x===b));try{localStorage.setItem('ielts-listen-spell-how',how)}catch(e){}pick()});
+try{if(localStorage.getItem('ielts-listen-spell-how')==='zh'){how='zh';document.querySelectorAll('[data-how]').forEach(x=>x.classList.toggle('active',x.dataset.how==='zh'))}}catch(e){}
+$('mineText').value=mineText;$('saveMine').onclick=()=>{let v=$('mineText').value;let n=v.split(String.fromCharCode(10)).filter(l=>l.trim()).length;try{localStorage.setItem(MK,v);$('mineMsg').textContent='已儲存 '+n+' 個，重新整理中…';setTimeout(()=>location.reload(),600)}catch(e){$('mineMsg').textContent='這個瀏覽器無法儲存'}};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>changeMode(b.dataset.mode));
+$('speak').onclick=speak;$('check').onclick=check;$('skip').onclick=()=>{if(current&&missed&&!locked){let n=$('needThree');if(!n){n=document.createElement('div');n.id='needThree';n.className='tip';$('feedback').appendChild(n)}n.textContent='這題要先連續答對 3 次，才能到下一題。'}pick()};$('reveal').onclick=reveal;$('voice').onchange=e=>selectedVoice=e.target.value;
+$('showzh').onchange=showPrompt;
+$('restartRound').onclick=()=>{if(confirm('重新開始今日練習？累計錯誤次數會保留。')){round={date:roundDate(),done:[]};saveRound();missed=false;locked=false;$('settings').open=false;pick()}};
+$('reset').onclick=()=>{if(confirm('確定清除所有練習進度與打錯紀錄？清除後無法復原。')){progress={};round={date:roundDate(),done:[]};saveRound();missed=false;save();pick()}};
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}else if(e.key==='Tab'){e.preventDefault();speak()}else if(e.key==='Escape'){e.preventDefault();reveal()}});
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+pick();
+
+const dailyWords=[...Array.from({length:12},(_,i)=>[["January","February","March","April","May","June","July","August","September","October","November","December"][i],(i+1)+" 月"]),["spring","春天"],["summer","夏天"],["autumn","秋天（英式）"],["fall","秋天（美式）"],["winter","冬天"],["Monday","星期一"],["Tuesday","星期二"],["Wednesday","星期三"],["Thursday","星期四"],["Friday","星期五"],["Saturday","星期六"],["Sunday","星期日"]];
+const dailyKey='ielts-daily-essentials-v1';
+function localDay(){let d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
+let daily={date:localDay(),index:0};
+function dailyLoad(){
+  daily={date:localDay(),index:0};
+  try{
+    const saved=JSON.parse(localStorage.getItem(dailyKey));
+    if(saved?.date===daily.date&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<=dailyWords.length){
+      daily.index=saved.index;
+      if(daily.index<dailyWords.length&&[0,1,2].includes(saved.streak))daily.streak=saved.streak;
+    }
+  }catch(e){}
+}
+function dailySave(){try{localStorage.setItem(dailyKey,JSON.stringify(daily))}catch(e){}}
+function dailyHead(kind,text){return fhead(kind,text,daily.streak)}
+function dailyRender(){
+  const i=daily.index,total=dailyWords.length,done=i===total;
+  $('dailyStatus').textContent='今日 '+i+' / '+total;
+  $('dailyBar').style.width=(100*i/total)+'%';
+  $('dailyGrid').innerHTML=dailyWords.map((w,j)=>'<span class="'+(j<i?'done':'')+'">'+esc(w[1])+'</span>').join('');
+  $('dailyPrompt').textContent=done?'今日練習完成！':dailyWords[i][1];
+  $('dailyAnswer').value='';
+  $('dailyAnswer').disabled=$('dailyCheck').disabled=$('dailySpeak').disabled=$('dailyReveal').disabled=done;
+  $('dailyFeedback').innerHTML=done||daily.streak===undefined?'':dailyHead('','這題還要訂正');$('dailyAnswer').className='answer';
+  if(!done)$('dailyAnswer').focus();
+}
+function dailyCurrent(){
+  if(daily.date!==localDay()){dailyLoad();dailyRender();return null}
+  return dailyWords[daily.index]?.[0];
+}
+function dailyCheck(){
+  const word=dailyCurrent(),input=$('dailyAnswer'),value=input.value.trim();
+  if(!word||!value)return;
+  if(norm(value)!==norm(word)){
+    daily.streak=0;
+    dailyMiss(word);
+    dailySave();
+    dailyRender();
+    $('dailyFeedback').innerHTML=dailyHead('bad','答錯了，再打一次')+diff(value,word);$('dailyAnswer').className='answer bad';
+    return;
+  }
+  if(daily.streak!==undefined&&++daily.streak<3){
+    dailySave();
+    dailyRender();$('dailyFeedback').innerHTML=dailyHead('ok','正確！再輸入一次');
+    return;
+  }
+  daily.index++;
+  delete daily.streak;
+  dailySave();
+  dailyRender();
+  $('dailyFeedback').innerHTML=fhead('ok','正確：'+esc(word));
+}
+$('dailyReveal').onclick=()=>{
+  const word=dailyCurrent();
+  if(!word)return;
+  daily.streak=0;
+  dailySave();
+  dailyRender();
+  $('dailyFeedback').innerHTML=dailyHead('','照著打一次')+answerRow(word);
+};
+$('dailyCheck').onclick=dailyCheck;
+$('dailyAnswer').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();dailyCheck()}};
+$('dailySpeak').onclick=()=>{if(daily.index>=dailyWords.length||!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(dailyWords[daily.index][0]);u.lang=dailyWords[daily.index][0]==='fall'?'en-US':'en-GB';u.rate=+$('rate').value;speechSynthesis.speak(u)};$('dailyRestart').onclick=()=>{if(confirm('重新開始今天的 24 題？')){daily={date:localDay(),index:0};dailySave();dailyRender()}};
+
+function dailyMiss(word){let k=word.toLowerCase(),r=progress[k]||{errors:0,streak:0};r.errors++;r.streak=0;progress[k]=r;save()}
+let actualOnly=false;function renderMistakes(){let q=$('mistakeSearch').value.trim().toLowerCase(),t=$('mistakeTopic').value,hide=$('mistakeHide').checked;let a=words.filter(w=>(actualOnly?record(w).errors>0:(w.mine||w.custom||record(w).errors>0))&&(!t||w.topic===t)&&(!q||(w.word+' '+w.meaning).toLowerCase().includes(q))).sort((a,b)=>(actualOnly?record(b).errors-record(a).errors:0)||a.word.localeCompare(b.word));$('mistakeCount').textContent=a.length?a.length+' 個字'+(actualOnly?'，錯最多次的在前面':''):(actualOnly&&!q&&!t?'還沒有打錯的紀錄。':'找不到符合的字。');$('mistakeList').innerHTML=a.map(w=>{let r=record(w),tags=[w.topic,w.custom&&w.topic!=='我加的'?'我加的':'',dailySet.has(w.word.toLowerCase())?'每日必打':''].filter(Boolean).join('・');return '<div class="mistake-row"><div><b>'+(hide?'••••••':esc(w.word))+'</b>'+esc(w.meaning||'')+'<br><small>'+esc(tags)+'</small></div><small class="n">'+(r.errors?'<span class="err">錯 '+r.errors+' 次</span>・':'')+'掌握 '+(r.streak||0)+'/3</small></div>'}).join('')}
+for(let t of [...new Set(words.map(w=>w.topic))]){let o=document.createElement('option');o.value=t;o.textContent=t;$('mistakeTopic').appendChild(o)}
+for(let id of ['mistakeSearch','mistakeTopic','mistakeHide'])$(id).addEventListener(id==='mistakeSearch'?'input':'change',renderMistakes);
+function showTab(tab){for(let t of ['normal','daily','mistake']){$(t+'Page').hidden=t!==tab;$(t+'Tab').classList.toggle('active',t===tab)}if('speechSynthesis'in window)speechSynthesis.cancel();if(tab==='daily'){dailyLoad();dailyRender()}else if(tab==='mistake')renderMistakes();else renderStats();scrollTo(0,0)}
+function showErrors(actual){actualOnly=actual;$('allErrors').classList.toggle('active',!actual);$('actualErrors').classList.toggle('active',actual);renderMistakes()}
+for(let t of ['normal','daily','mistake'])$(t+'Tab').onclick=()=>showTab(t);
+$('allErrors').onclick=()=>showErrors(false);$('actualErrors').onclick=()=>showErrors(true);
+// 按按鈕時不收起手機鍵盤
+for(let id of ['speak','reveal','check','skip','dailySpeak','dailyReveal','dailyCheck'])$(id).addEventListener('mousedown',e=>e.preventDefault());
+// 鍵盤打開時，把答題區捲到最上面
+if(window.visualViewport&&matchMedia('(pointer:coarse)').matches){let full=visualViewport.height,wide=visualViewport.width;visualViewport.addEventListener('resize',()=>{let v=visualViewport;if(v.width!==wide){wide=v.width;full=v.height}full=Math.max(full,v.height);let el=document.activeElement,box=el===$('answer')?$('session'):el===$('dailyAnswer')?$('dailySession'):null,open=!!box&&v.scale<1.05&&v.height<full*.75;let was=document.body.classList.contains('kb');document.body.classList.toggle('kb',open);if(open&&!was)setTimeout(()=>scrollTo(0,box.getBoundingClientRect().top+scrollY-10),60)})}
+</script></body></html>
